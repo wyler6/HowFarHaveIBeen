@@ -231,6 +231,109 @@ def t_g_taxi():
     assert sum(e.session().values()) == 0
 
 
+def panel_lines(e):
+    """(top line, session line) of the panel, colour codes stripped."""
+    ts = [t.replace("|cffaaaaaa", "").replace("|r", "") for t in e.texts()]
+    top = [t for t in ts if t.split(":")[0] in ("On foot", "Riding", "Swimming", "Gliding", "As a ghost")]
+    sess = [t for t in ts if t.startswith("Session: ")]
+    assert len(top) == 1 and len(sess) == 1, ts
+    return top[0], sess[0]
+
+
+def t_mode1_on_foot_label():
+    e = Env()
+    e.run_line(5, 7)
+    e.run_line(2, 7)
+    top, sess = panel_lines(e)
+    assert top.startswith("On foot: ") and not top.startswith("On foot: 0 "), top
+    assert e.ns.CurrentMode() == "foot"
+
+
+def t_mode2_riding_shows_mount_totals():
+    e = Env()
+    e.G.HowFarHaveIBeenDB.settings.units = "yards"
+    e.run_line(5, 7)  # on foot first: ~35 yd
+    e.MOCK.mounted = True
+    e.run_line(10, 14)  # ~140 yd
+    e.run_line(2, 14)
+    top, sess = panel_lines(e)
+    assert top.startswith("Riding: "), top
+    mount = e.totals()["mount"]
+    assert top == "Riding: " + str(e.ns.Format(mount)), (top, mount)
+    assert sess == "Session: " + str(e.ns.Format(e.session()["mount"])), sess
+    foot = e.totals()["run"] + e.totals()["walk"]
+    assert str(e.ns.Format(foot)) != str(e.ns.Format(mount))
+
+
+def t_mode3_swimming_and_ghost():
+    e = Env()
+    e.run_line(2, 7)
+    e.MOCK.swimming = True
+    e.run_line(4, 4.7)
+    e.run_line(2, 4.7)
+    top, sess = panel_lines(e)
+    assert top == "Swimming: " + str(e.ns.Format(e.totals()["swim"])), top
+    assert sess == "Session: " + str(e.ns.Format(e.session()["swim"])), sess
+    e = Env()
+    e.MOCK.ghost = True
+    e.MOCK.dead = True
+    e.run_line(4, 7)
+    e.run_line(2, 7)
+    top, sess = panel_lines(e)
+    assert top == "As a ghost: " + str(e.ns.Format(e.totals()["ghost"])), top
+
+
+def t_mode4_mount_and_stand_still():
+    e = Env()
+    e.run_line(3, 7)
+    e.run_line(2, 0)
+    assert panel_lines(e)[0].startswith("On foot: ")
+    e.MOCK.mounted = True
+    e.run_line(2, 0)
+    assert panel_lines(e)[0].startswith("Riding: "), panel_lines(e)
+    e.MOCK.mounted = False
+    e.run_line(2, 0)
+    assert panel_lines(e)[0].startswith("On foot: "), panel_lines(e)
+
+
+def t_mode5_taxi_keeps_mode():
+    e = Env()
+    e.run_line(3, 7)
+    e.run_line(2, 7)
+    e.MOCK.taxi = True
+    e.run_line(4, 30)
+    e.run_line(2, 30)
+    assert e.ns.CurrentMode() == "foot"
+    assert panel_lines(e)[0].startswith("On foot: ")
+
+
+def t_mode6_flips_without_waiting_for_refresh():
+    # Try several phases of the 1 s panel refresh; a periodic refresh can only
+    # explain the flip in one of them, so the others prove it is immediate.
+    quick = 0
+    for phase in range(5):
+        e = Env()
+        e.run_line(3, 7)
+        e.run_line(0.25 * phase, 0)
+        assert panel_lines(e)[0].startswith("On foot: ")
+        e.MOCK.mounted = True
+        for _ in range(7):  # 0.35 s, well under the refresh interval
+            e.step()
+        if panel_lines(e)[0].startswith("Riding: "):
+            quick += 1
+    assert quick == 5, quick
+
+
+def t_mode7_km():
+    e = Env()
+    e.G.HowFarHaveIBeenDB.settings.units = "km"
+    e.MOCK.mounted = True
+    e.run_line(5, 14)
+    e.run_line(2, 14)
+    top, _ = panel_lines(e)
+    assert top.startswith("Riding: ") and " km" in top, top
+
+
 def t_h_jump():
     e = Env()
     e.run_line(3, 7)

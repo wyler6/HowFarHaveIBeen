@@ -683,6 +683,9 @@ function ns.ResetBaseline()
     prevGliding = false
 end
 
+ns.currentMode = "foot"
+function ns.CurrentMode() return ns.currentMode or "foot" end
+
 function ns.ProcessSample(now)
     local dt = now - (lastTime or now)
     lastTime = now
@@ -699,6 +702,13 @@ function ns.ProcessSample(now)
     -- The sample right after a glide ends still covers glided distance.
     local glideCat = gliding or (prevGliding and not falling)
     prevGliding = gliding and true or false
+    -- What the player is doing right now, for the panel (set even when standing still).
+    local cat0 = category(speed, glideCat)
+    if cat0 == "walk" or cat0 == "run" then cat0 = "foot" end
+    if cat0 ~= ns.currentMode then
+        ns.currentMode = cat0
+        if type(ns.UI_Refresh) == "function" then ns.UI_Refresh() end
+    end
     -- Standing still (or on a boat/zeppelin, where our own speed is 0): don't read position.
     if speed == 0 and prevSpeed == 0 then base = nil; return end
 

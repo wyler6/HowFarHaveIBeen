@@ -8,6 +8,15 @@ local REFRESH_INTERVAL = 1.0
 local SPEED_INTERVAL = 0.2
 local SOURCE_TEXT = { UnitPosition = "Position (UnitPosition)", map = "Position (map)" }
 
+-- Panel label and totals key per mode (no key = walk + run).
+local MODES = {
+    foot  = { label = "On foot" },
+    mount = { label = "Riding", key = "mount" },
+    swim  = { label = "Swimming", key = "swim" },
+    glide = { label = "Gliding", key = "glide" },
+    ghost = { label = "As a ghost", key = "ghost" },
+}
+
 local panel, line1, line2, speedText
 
 local function settings() return ns.GetSettings() or {} end
@@ -29,8 +38,17 @@ end
 function ns.UI_Refresh()
     if not panel then return end
     local f = ns.Format
-    line1:SetText("On foot: " .. f(ns.OnFoot(ns.GetCharTotals())))
-    line2:SetText(dim("Session: " .. f(ns.OnFoot(ns.GetSessionTotals()))))
+    local mode = ns.CurrentMode and ns.CurrentMode() or "foot"
+    local m = MODES[mode] or MODES.foot
+    local char, sess = ns.GetCharTotals() or {}, ns.GetSessionTotals() or {}
+    local cv, sv
+    if m.key then
+        cv, sv = char[m.key] or 0, sess[m.key] or 0
+    else
+        cv, sv = ns.OnFoot(char) or 0, ns.OnFoot(sess) or 0
+    end
+    line1:SetText(m.label .. ": " .. f(cv))
+    line2:SetText(dim("Session: " .. f(sv)))
     ns.UI_RefreshSpeed()
 end
 

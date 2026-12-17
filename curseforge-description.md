@@ -32,6 +32,7 @@ Made for **WoW Forever**.
 
 ### Stays out of your way
 - A small panel you can drag anywhere, lock in place, or hide
+- The panel's top line shows the distance for what you're doing now (on foot, riding, swimming, gliding or as a ghost), and the Session line follows it
 - Hover over it for the full breakdown; right-click it for options
 - Ctrl+click it to post your distances to guild chat, each on its own line
 - Shows your current speed in the panel's corner (as %, yd/s, mph or km/h), if you like

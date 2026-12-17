@@ -28,7 +28,7 @@ Install it from CurseForge, or copy the addon files (`HowFarHaveIBeen.toc` and t
 | `debug` | Show which position/speed APIs work right now, the last measuring method, the last action the game blocked and the guild chat mode |
 | `help` | List commands |
 
-The panel: left-drag to move (unless locked), right-click to open the options window, Ctrl+click to post your distances to guild chat. Hover for the full breakdown.
+The panel's top line shows the distance for what you're doing now (on foot, riding, swimming, gliding or as a ghost), and the Session line follows it. Left-drag to move (unless locked), right-click to open the options window, Ctrl+click to post your distances to guild chat. Hover for the full breakdown.
 
 ## Options window
 Open it with right-click on the panel, `/howfar options` (or `/howfar config`, `/hfib options`), or the

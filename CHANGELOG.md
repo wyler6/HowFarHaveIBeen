@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **The panel follows what you're doing.** The top line shows the distance for your current mode (on foot, riding,
+  swimming, gliding or as a ghost) and the Session line follows it. It switches as soon as you mount up or dismount,
+  even standing still, and stays put during taxi and vehicle rides.
+
 ## 1.5.2
 
 - **Guild messages the game blocks are no longer lost.** On guilds whose chat is linked to Discord, the game only
