@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
 - **The panel follows what you're doing.** The top line shows the distance for your current mode (on foot, riding,
   swimming, gliding or as a ghost) and the Session line follows it. It switches as soon as you mount up or dismount,
